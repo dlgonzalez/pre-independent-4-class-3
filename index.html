@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit 10: Making It - Class 3</title>
+    <style>
+        :root {
+            /* Color Palette */
+            --slate-900: #0f172a; --slate-800: #1e293b; --slate-700: #334155; --slate-600: #475569; --slate-200: #e2e8f0; --slate-100: #f1f5f9; --slate-50: #f8fafc;
+            --blue-600: #2563eb; --blue-500: #3b82f6; --blue-100: #dbeafe;
+            --emerald-600: #059669; --emerald-500: #10b981; --emerald-100: #d1fae5;
+            --amber-500: #f59e0b; --amber-400: #fbbf24; --amber-100: #fef3c7;
+            --coral-600: #e11d48; --coral-500: #f43f5e; --coral-100: #ffe4e6;
+            --purple-600: #7c3aed; --purple-500: #8b5cf6; --purple-100: #ede9fe;
+            
+            --text-main: #334155; --text-light: #64748b;
+            
+            /* Spacing & Borders */
+            --radius-lg: 16px; --radius-md: 12px; --radius-sm: 8px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 6px -1px rgba(0,0,0,0.1), 0 2px 4px -1px rgba(0,0,0,0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -2px rgba(0,0,0,0.05);
+            
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-main); background-color: var(--slate-100); color: var(--text-main); line-height: 1.6; }
+
+        header { background: linear-gradient(135deg, var(--slate-900), var(--blue-600)); color: white; padding: 3rem 2rem; text-align: center; border-bottom: 5px solid var(--amber-400); }
+        .header-title h1 { font-size: 2.5rem; margin-bottom: 0.5rem; letter-spacing: -0.02em; }
+        .header-title .badge { display: inline-block; background: rgba(255, 255, 255, 0.2); color: white; border: 1px solid rgba(255,255,255,0.5); padding: 0.25rem 1rem; border-radius: 99px; font-size: 0.875rem; font-weight: 600; margin-bottom: 1rem; text-transform: uppercase; }
+
+        .header-info-container { max-width: 900px; margin: 2rem auto 0; display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; text-align: left; }
+        .info-card { background: rgba(255, 255, 255, 0.1); backdrop-filter: blur(10px); border: 1px solid rgba(255, 255, 255, 0.2); padding: 1.5rem; border-radius: var(--radius-md); }
+        .info-card h3 { color: var(--amber-400); font-size: 1rem; text-transform: uppercase; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem; }
+        .info-card ul { list-style: none; color: var(--slate-50); font-size: 0.95rem; }
+        .info-card li { margin-bottom: 0.5rem; }
+        .info-card li::before { content: "•"; color: var(--amber-400); margin-right: 0.5rem; font-weight: bold; }
+
+        .tab-nav-container { background: white; padding: 1rem 2rem; box-shadow: var(--shadow-sm); position: sticky; top: 0; z-index: 100; overflow-x: auto; white-space: nowrap; }
+        .tab-nav { display: flex; gap: 0.5rem; max-width: 1200px; margin: 0 auto; justify-content: center; }
+        .tab-btn { background: var(--slate-100); border: 1px solid var(--slate-200); padding: 0.75rem 1.25rem; border-radius: var(--radius-md); font-family: inherit; font-weight: 600; color: var(--slate-600); cursor: pointer; transition: all 0.2s ease; font-size: 0.95rem; }
+        .tab-btn:hover { background: var(--slate-200); }
+        .tab-btn.active { background: var(--blue-600); color: white; border-color: var(--blue-600); box-shadow: var(--shadow-md); }
+
+        main { max-width: 1200px; margin: 2rem auto; padding: 0 2rem; }
+        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card { background: white; border-radius: var(--radius-lg); padding: 2.5rem; box-shadow: var(--shadow-md); margin-bottom: 2rem; }
+        .section-title { color: var(--slate-900); font-size: 1.5rem; margin-bottom: 1.5rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--slate-100); }
+
+        .book-ref { display: flex; flex-direction: column; border-left: 4px solid var(--blue-500); background: var(--blue-100); padding: 1.5rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 2rem; }
+        .book-badge { font-size: 0.75rem; text-transform: uppercase; font-weight: 700; color: var(--blue-600); margin-bottom: 0.5rem; letter-spacing: 0.05em; }
+        .bridging-context { margin-top: 0.5rem; font-size: 0.95rem; color: var(--slate-800); }
+
+        .btn-primary { background: var(--blue-600); color: white; border: none; padding: 0.75rem 1.5rem; border-radius: var(--radius-sm); font-size: 1rem; font-weight: 600; cursor: pointer; transition: background 0.2s; display: inline-flex; align-items: center; gap: 0.5rem; }
+        .btn-primary:hover { background: var(--blue-500); }
+        .btn-secondary { background: var(--slate-200); color: var(--slate-800); border: none; padding: 0.5rem 1rem; border-radius: var(--radius-sm); font-size: 0.875rem; font-weight: 600; cursor: pointer; transition: background 0.2s; }
+        .btn-secondary:hover { background: var(--slate-300); }
+
+        .feedback-banner { padding: 1rem; border-radius: var(--radius-sm); margin-top: 1rem; font-weight: 600; display: none; animation: fadeIn 0.3s; }
+        .feedback-banner.success { display: block; background: var(--emerald-100); color: var(--emerald-600); border: 1px solid var(--emerald-500); }
+        .feedback-banner.error { display: block; background: var(--coral-100); color: var(--coral-600); border: 1px solid var(--coral-600); }
+
+        .quiz-grid { display: grid; gap: 1rem; }
+        .quiz-item { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; background: var(--slate-50); padding: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--slate-200); }
+        .quiz-item select, .quiz-item input { padding: 0.5rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); font-family: inherit; }
+
+        .ai-thinker { background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-radius: var(--radius-md); padding: 1.5rem; margin-top: 1.5rem; }
+        .ai-header { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; color: #4f46e5; cursor: pointer; user-select: none; }
+        .ai-content { display: none; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #c7d2fe; color: var(--slate-700); }
+        .ai-content.show { display: block; }
+
+        .tone-scanner { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .tone-card { background: var(--slate-50); border: 1px solid var(--slate-200); padding: 1.5rem; border-radius: var(--radius-md); }
+        .highlight-formal { background: var(--amber-100); border-bottom: 2px solid var(--amber-500); font-weight: bold; }
+        .highlight-informal { background: var(--emerald-100); border-bottom: 2px solid var(--emerald-500); font-weight: bold; }
+
+        .debate-frame { background: #fffbeb; border-left: 4px solid var(--amber-500); padding: 1.5rem; border-radius: 0 var(--radius-md) var(--radius-md) 0; margin-bottom: 1.5rem; }
+        .debate-frame h4 { color: var(--amber-800); margin-bottom: 0.5rem; }
+        .debate-frame p { font-size: 0.95rem; color: var(--slate-800); margin-bottom: 0.5rem; }
+
+        .rubric-table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+        .rubric-table th, .rubric-table td { border: 1px solid var(--slate-300); padding: 0.75rem; text-align: left; }
+        .rubric-table th { background: var(--slate-100); }
+        .rubric-input { width: 60px; padding: 0.5rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm); }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-container">
+            <div class="header-title">
+                <span class="badge">Level: Pre-Independent 4 (B1+)</span>
+                <h1>Making It!</h1>
+                <p>Class 3 — Unit 10</p>
+            </div>
+            <div class="header-info-container">
+                <div class="info-card">
+                    <h3>📋 Agenda</h3>
+                    <ul>
+                        <li>Warm-Up: The Success Spectrum</li>
+                        <li>Vocabulary: The Idiom Lab</li>
+                        <li>Listening: Industry Tips & Notes</li>
+                        <li>Writing: Email Tone Transformation</li>
+                        <li>Speaking: Global Format Debate</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h3>🎯 Objectives</h3>
+                    <ul>
+                        <li>Master idioms related to success</li>
+                        <li>Categorize audio information accurately</li>
+                        <li>Transform formal writing to informal</li>
+                        <li>Structure arguments using the Debate Frame</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="tab-nav-container">
+        <nav class="tab-nav">
+            <button class="tab-btn active" onclick="switchTab('tab1')">1. Warm Up</button>
+            <button class="tab-btn" onclick="switchTab('tab2')">2. Idiom Lab</button>
+            <button class="tab-btn" onclick="switchTab('tab3')">3. Listening</button>
+            <button class="tab-btn" onclick="switchTab('tab4')">4. Writing Clinic</button>
+            <button class="tab-btn" onclick="switchTab('tab5')">5. Speaking</button>
+            <button class="tab-btn" onclick="switchTab('tab6')" style="background: var(--amber-100); color: var(--amber-800); font-weight: bold; border-color: var(--amber-400);">6. Project Step 3</button>
+        </nav>
+    </div>
+
+    <main>
+        <section id="tab1" class="tab-content active">
+            <div class="card">
+                <div class="book-ref">
+                    <span class="book-badge">📘 Class Activation</span>
+                    <div class="bridging-context">
+                        Before we dive into idioms of success, we need to decide what makes people successful. In your opinion, which factor plays the biggest role? Rank them below!
+                    </div>
+                </div>
+
+                <h2 class="section-title">The Success Spectrum</h2>
+                <p style="margin-bottom: 1.5rem;">Rank the following factors from <strong>1 (Most Important)</strong> to <strong>4 (Least Important)</strong> for achieving massive success in the music/entertainment industry.</p>
+                
+                <div class="quiz-grid" style="grid-template-columns: 1fr; max-width: 600px; margin: 0 auto;">
+                    <div class="quiz-item" style="grid-template-columns: 1fr auto;">
+                        <span style="font-weight: bold; font-size: 1.1rem; color: var(--blue-700);">🍀 Pure Luck (Timing)</span>
+                        <select style="width: 100px; text-align: center;"><option>Rank...</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+                    </div>
+                    <div class="quiz-item" style="grid-template-columns: 1fr auto;">
+                        <span style="font-weight: bold; font-size: 1.1rem; color: var(--blue-700);">🧬 Natural Talent (Genetics)</span>
+                        <select style="width: 100px; text-align: center;"><option>Rank...</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+                    </div>
+                    <div class="quiz-item" style="grid-template-columns: 1fr auto;">
+                        <span style="font-weight: bold; font-size: 1.1rem; color: var(--blue-700);">💦 Hard Work (10,000 hours)</span>
+                        <select style="width: 100px; text-align: center;"><option>Rank...</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+                    </div>
+                    <div class="quiz-item" style="grid-template-columns: 1fr auto;">
+                        <span style="font-weight: bold; font-size: 1.1rem; color: var(--blue-700);">🤝 Connections (Who you know)</span>
+                        <select style="width: 100px; text-align: center;"><option>Rank...</option><option>1</option><option>2</option><option>3</option><option>4</option></select>
+                    </div>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn-primary" onclick="showReflection()">Lock in Ranking</button>
+                </div>
+
+                <div id="reflection-prompt" style="display:none; margin-top: 2rem; background: var(--slate-50); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--slate-200); animation: fadeIn 0.5s;">
+                    <h3 style="color: var(--slate-900); margin-bottom: 0.5rem;">🗣️ Justify your Top Choice</h3>
+                    <p style="color: var(--slate-600); margin-bottom: 1rem;">Share your #1 choice with your partner. How did you discover your own biggest talent? Use the phrase:</p>
+                    <div style="background: white; padding: 1rem; border-left: 4px solid var(--blue-500); font-style: italic;">
+                        "I personally feel that [Factor] is the most important because..."
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab2" class="tab-content">
+            <div class="card">
+                <div class="book-ref">
+                    <span class="book-badge">📘 Vocabulary: Idioms & Sayings (Page 116)</span>
+                    <div class="bridging-context">
+                        The book gives you 6 idioms about success. We have expanded this to a <strong>10-item Idiom Lab</strong> to truly test your knowledge of how native speakers talk about making it big!
+                    </div>
+                </div>
+
+                <h2 class="section-title">The Idiom Lab</h2>
+                <p style="margin-bottom: 1.5rem;">Select the correct definition for each idiom or saying.</p>
+
+                <div class="quiz-grid" id="idiom-quiz" style="grid-template-columns: 1fr 1fr;">
+                    <!-- Populated by JS -->
+                </div>
+                
+                <button class="btn-primary" onclick="checkIdioms()">Analyze Idioms</button>
+                <div id="idiom-feedback" class="feedback-banner"></div>
+
+            </div>
+        </section>
+
+        <section id="tab3" class="tab-content">
+            <div class="card">
+                <div class="book-ref">
+                    <span class="book-badge">📘 Listening Skill: Take Notes (Page 116)</span>
+                    <div class="bridging-context">
+                        Listen to track 10.05. Instead of just writing notes, we are going to use a <strong>Tip Collector Dashboard</strong> to categorize Elsa Hardman's advice into "Mindset" vs "Action."
+                    </div>
+                </div>
+
+                <h2 class="section-title">The Tip Collector Dashboard</h2>
+                <p style="margin-bottom: 1.5rem;">Listen to Elsa Hardman. First, answer the main question, then fill in the missing words from her advice checklist.</p>
+
+                <div style="background: var(--blue-50); padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--blue-200); margin-bottom: 2rem;">
+                    <strong>Q1: What does Elsa Hardman do?</strong>
+                    <select id="listen-q0" style="margin-top: 0.5rem; padding: 0.5rem; width: 100%; max-width: 300px; display: block;">
+                        <option value="">Select answer...</option>
+                        <option value="a">a. She runs a music website.</option>
+                        <option value="b">b. She manages a music store.</option>
+                        <option value="c">c. She owns a record company.</option>
+                    </select>
+                </div>
+
+                <div class="tone-scanner">
+                    <div class="tone-card">
+                        <h4 style="color: var(--amber-600); margin-bottom: 1rem;">🧠 Category: Mindset & Goals</h4>
+                        <div class="quiz-grid">
+                            <div class="quiz-item" style="grid-template-columns: 1fr;">
+                                <span>Tip 1: <strong style="color: var(--slate-900);">Dream big!</strong></span>
+                            </div>
+                            <div class="quiz-item" style="grid-template-columns: auto 1fr;">
+                                <span>Tip 2: Keep goals</span>
+                                <input type="text" id="listen-q3" placeholder="word from audio...">
+                            </div>
+                            <div class="quiz-item" style="grid-template-columns: auto 1fr;">
+                                <span>Tip 3: Think of yourself as a</span>
+                                <input type="text" id="listen-q4" placeholder="word from audio...">
+                            </div>
+                            <div class="quiz-item" style="grid-template-columns: auto 1fr;">
+                                <span>Tip 4: Be</span>
+                                <input type="text" id="listen-q5" placeholder="word from audio...">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tone-card">
+                        <h4 style="color: var(--emerald-600); margin-bottom: 1rem;">🏃 Category: Direct Action</h4>
+                        <div class="quiz-grid">
+                            <div class="quiz-item" style="grid-template-columns: auto 1fr;">
+                                <span>Tip 5: Go out and</span>
+                                <input type="text" id="listen-q1" placeholder="word from audio...">
+                            </div>
+                            <div class="quiz-item" style="grid-template-columns: auto 1fr;">
+                                <span>Tip 6: Ask people with more experience for</span>
+                                <input type="text" id="listen-q2" placeholder="word from audio...">
+                            </div>
+                            <div class="quiz-item" style="grid-template-columns: 1fr;">
+                                <span>Tip 7: <strong style="color: var(--slate-900);">Sing at a local show.</strong></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" onclick="checkListening()">Check Notes</button>
+                <div id="listen-feedback" class="feedback-banner"></div>
+            </div>
+        </section>
+
+        <section id="tab4" class="tab-content">
+            <div class="card">
+                <div class="book-ref">
+                    <span class="book-badge">📘 Writing: Email Tone (Page 117)</span>
+                    <div class="bridging-context">
+                        The style of an email changes drastically based on who you are writing to. Use the <strong>Tone Scanner</strong> below to compare Delia's email to a friend versus Henri's formal reply.
+                    </div>
+                </div>
+
+                <h2 class="section-title">Inductive Analysis: The Tone Scanner</h2>
+                
+                <div class="tone-scanner" style="margin-bottom: 2rem;">
+                    <!-- Informal Email -->
+                    <div class="tone-card">
+                        <h3 style="color: var(--emerald-600); margin-bottom: 1rem;">Email A: Informal (To a friend)</h3>
+                        <p style="font-family: monospace; font-size: 1.1rem; line-height: 1.8; color: var(--slate-800);">
+                            <span class="highlight-informal">Hi Henri,</span><br><br>
+                            I hope <span class="highlight-informal">you're</span> well. I'm writing to ask a favor. A friend has her heart set on working in the music industry. She's a fantastic singer, but she isn't very confident. I thought since <span class="highlight-informal">you're</span> a music producer <span class="highlight-informal">you'd</span> have some advice I can give her before she gives up.<br><br>
+                            Any information welcome<span class="highlight-informal">!</span><br><br>
+                            <span class="highlight-informal">Thanks for your help!</span><br>
+                            <span class="highlight-informal">Delia</span>
+                        </p>
+                    </div>
+                    
+                    <!-- Formal Email -->
+                    <div class="tone-card">
+                        <h3 style="color: var(--amber-600); margin-bottom: 1rem;">Email B: Formal (Professional)</h3>
+                        <p style="font-family: monospace; font-size: 1.1rem; line-height: 1.8; color: var(--slate-800);">
+                            <span class="highlight-formal">Dear Delia,</span><br><br>
+                            Thank you for your email. <span class="highlight-formal">I am</span> pleased to hear that <span class="highlight-formal">you are</span> well. I have some advice for your friend. She will need to make a recording of her voice and send it to as many producers as possible. We are always looking for new talent, so send it to me, too. <span class="highlight-formal">We will</span> be able to decide if she has real musical talent.<br><br>
+                            <span class="highlight-formal">Yours sincerely,</span><br>
+                            <span class="highlight-formal">Henri Martinez</span>
+                        </p>
+                    </div>
+                </div>
+
+                <h2 class="section-title">Interactive Marker Check</h2>
+                <p style="margin-bottom: 1rem;">Match the specific parts of an informal email (a-e) to the green highlighted sections in Email A above.</p>
+                
+                <div class="quiz-grid" id="tone-quiz" style="grid-template-columns: 1fr 1fr;">
+                    <!-- Populated by JS -->
+                </div>
+                <button class="btn-primary" onclick="checkTone()">Check Markers</button>
+                <div id="tone-feedback" class="feedback-banner"></div>
+
+                <hr style="margin: 3rem 0; border: none; border-top: 1px solid var(--slate-200);">
+
+                <h2 class="section-title">Productive Task: Tone Transformation</h2>
+                <p style="margin-bottom: 1.5rem;">Rewrite Henri's email (Email B) so that it sounds like he is writing to a good friend. Use contractions, informal greetings, and exclamation marks!</p>
+                
+                <div style="background: var(--slate-50); padding: 1.5rem; border: 1px solid var(--slate-200); border-radius: var(--radius-md);">
+                    <textarea style="width: 100%; height: 150px; padding: 1rem; font-family: inherit; border-radius: var(--radius-sm); border: 1px solid var(--slate-300);" placeholder="Hi Delia! Thanks for the email. I'm glad you're doing well..."></textarea>
+                </div>
+
+                <div class="ai-thinker">
+                    <div class="ai-header" onclick="toggleAI('ai_writing')">
+                        🤖 AI Co-Thinker: See Sample Rewrite
+                    </div>
+                    <div id="ai_writing" class="ai-content">
+                        <strong>Sample Informal Rewrite:</strong><br><br>
+                        <em>Hi Delia!</em><br>
+                        <em>Thanks for the email! I'm glad to hear you're doing well. I've got some advice for your friend. Tell her to record her voice and send it to as many producers as she can. We're always looking for new talent, so send it my way too! We'll let you know if she's got what it takes.</em><br><br>
+                        <em>Best,</em><br>
+                        <em>Henri</em>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section id="tab5" class="tab-content">
+            <div class="card">
+                <div class="book-ref">
+                    <span class="book-badge">📘 Speaking: Discussing the Statement (Page 117)</span>
+                    <div class="bridging-context">
+                        The book asks you to discuss whether "who you know" matters more than "what you know." We are going to apply this to the global stage using a structured debate format.
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+                    <div>
+                        <h2 class="section-title">The Global Debate</h2>
+                        <div class="debate-frame">
+                            <h4>🗣️ Structured Argument Frame</h4>
+                            <p>When you answer the prompt below, you MUST use this three-step structure to organize your thoughts:</p>
+                            <ul style="margin-top: 1rem; margin-left: 1.5rem; color: var(--slate-800); line-height: 1.6;">
+                                <li><strong>1. The Point:</strong> "I firmly believe that..."</li>
+                                <li><strong>2. The Reason:</strong> "This is because..." (Give an example)</li>
+                                <li><strong>3. The Consequence:</strong> "Therefore, I think..." (Summarize)</li>
+                            </ul>
+                        </div>
+                        <p style="font-weight: bold; font-size: 1.1rem; color: var(--blue-700); margin-top: 1.5rem;">
+                            The Prompt: "In the modern music industry, it isn't what you know (your talent), but who you know (your connections) that matters most."
+                        </p>
+                        <p style="margin-top: 1rem; color: var(--slate-600);">Do you agree? Formulate your argument, then debate with your group.</p>
+                    </div>
+
+                    <div>
+                        <h2 class="section-title">Interactive Grading Rubric</h2>
+                        <p>Evaluator: Score the student on their structured argument.</p>
+                        <input type="text" id="studentName" placeholder="Candidate Name" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm);">
+                        
+                        <table class="rubric-table">
+                            <tr>
+                                <th>Criteria (1-5)</th>
+                                <th>Score</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Structure:</strong> Used the Point/Reason/Consequence frame</td>
+                                <td><input type="number" id="scoreStruct" class="rubric-input" min="1" max="5" value="5"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Vocab:</strong> Uses idioms of success (hungry for success, etc.)</td>
+                                <td><input type="number" id="scoreVocab" class="rubric-input" min="1" max="5" value="5"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Interaction:</strong> Listens and responds to peers politely</td>
+                                <td><input type="number" id="scoreFluency" class="rubric-input" min="1" max="5" value="5"></td>
+                            </tr>
+                        </table>
+                        <button class="btn-secondary" onclick="generateReport()">Generate Feedback</button>
+                        <div id="rubric-report" style="margin-top: 1rem; padding: 1rem; background: var(--slate-100); border-radius: var(--radius-sm); font-size: 0.875rem; display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="tab6" class="tab-content">
+            <div class="card" style="background: linear-gradient(135deg, var(--slate-900), var(--slate-800)); color: white; border-top: 8px solid var(--amber-400);">
+                <div style="text-align: center; padding: 2rem 0;">
+                    <span style="background: var(--amber-500); color: var(--slate-900); padding: 0.25rem 0.75rem; border-radius: 99px; font-weight: bold; font-size: 0.875rem; text-transform: uppercase;">Unit 10 Project — Step 3</span>
+                    <h2 style="font-size: 2.5rem; margin: 1rem 0; color: white;">🎙️ The Masterclass Podcast</h2>
+                    <p style="font-size: 1.1rem; max-width: 800px; margin: 0 auto; color: var(--slate-300);">
+                        It is time to write the script! You and your partner will now finalize the exact questions and plan the "Expert Responses."
+                    </p>
+                </div>
+                
+                <div style="background: white; color: var(--slate-900); padding: 2rem; border-radius: var(--radius-md); max-width: 800px; margin: 0 auto; box-shadow: var(--shadow-sm);">
+                    <h3 style="color: var(--blue-600); border-bottom: 2px solid var(--slate-100); padding-bottom: 0.5rem; margin-bottom: 1rem;">Task 3: The Scripting Phase</h3>
+                    <p style="margin-bottom: 1.5rem;">Look back at the 3 direct questions you wrote in Class 2. Now, the "Expert" must write down their planned answers using the idioms of success we learned today!</p>
+                    
+                    <div style="background: var(--slate-50); padding: 1.5rem; border: 1px solid var(--slate-200); border-radius: var(--radius-sm);">
+                        
+                        <strong style="display: block; margin-bottom: 0.5rem; color: var(--blue-700);">Interviewer Question 1:</strong>
+                        <input type="text" placeholder="e.g., How did you start your career?" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm);">
+                        <strong style="display: block; margin-bottom: 0.5rem; color: var(--emerald-700);">Expert Response (Use an Idiom!):</strong>
+                        <textarea placeholder="e.g., Well, I was in the right place at the right time. I met a producer..." style="width: 100%; height: 60px; padding: 0.75rem; margin-bottom: 1.5rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm);"></textarea>
+
+                        <strong style="display: block; margin-bottom: 0.5rem; color: var(--blue-700);">Interviewer Question 2:</strong>
+                        <input type="text" placeholder="e.g., Did you ever face failure?" style="width: 100%; padding: 0.75rem; margin-bottom: 1rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm);">
+                        <strong style="display: block; margin-bottom: 0.5rem; color: var(--emerald-700);">Expert Response (Use an Idiom!):</strong>
+                        <textarea placeholder="e.g., Yes, but I was hungry for success, so I never gave up..." style="width: 100%; height: 60px; padding: 0.75rem; margin-bottom: 1.5rem; border: 1px solid var(--slate-300); border-radius: var(--radius-sm);"></textarea>
+
+                        <p style="text-align: center; margin-top: 1rem; font-weight: bold; color: var(--coral-600);">Next class, you will record your final Podcast Audio!</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // === Tab Navigation ===
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+            
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // === AI Toggle ===
+        function toggleAI(id) {
+            document.getElementById(id).classList.toggle('show');
+        }
+
+        // === Warm Up Reflection ===
+        function showReflection() {
+            document.getElementById('reflection-prompt').style.display = 'block';
+        }
+
+        // === Idiom Quiz Logic (10 Items for Volume Rule) ===
+        const idiomWords = [
+            "be in the right place at the right time", "it isn't what you know; it's who you know", 
+            "set your sights on something", "have your heart set on something", "dream big", 
+            "be hungry for success", "make a name for yourself", "start from scratch", 
+            "go a long way", "break through"
+        ].sort();
+
+        const idiomDefs = [
+            { d: "1. Focus on something as your absolute goal.", a: "set your sights on something" },
+            { d: "2. Make progress in life because of personal connections.", a: "it isn't what you know; it's who you know" },
+            { d: "3. Want something very, very much.", a: "have your heart set on something" },
+            { d: "4. Be lucky because of where you are and when.", a: "be in the right place at the right time" },
+            { d: "5. Have goals or hopes that are huge and difficult to achieve.", a: "dream big" },
+            { d: "6. Have a very strong desire to do well and win.", a: "be hungry for success" },
+            { d: "7. To become famous or respected for doing something well.", a: "make a name for yourself" },
+            { d: "8. To achieve success suddenly after trying for a long time.", a: "break through" },
+            { d: "9. To begin an enterprise from absolute zero.", a: "start from scratch" },
+            { d: "10. To be very successful in the future.", a: "go a long way" }
+        ];
+
+        let idiomOpts = `<option value="">Select idiom...</option>`;
+        idiomWords.forEach(w => idiomOpts += `<option value="${w}">${w}</option>`);
+
+        const idiomContainer = document.getElementById('idiom-quiz');
+        idiomDefs.forEach((item, index) => {
+            idiomContainer.innerHTML += `
+                <div class="quiz-item" style="grid-template-columns: 1fr 250px;">
+                    <span>${item.d}</span>
+                    <select id="idm-q${index}">${idiomOpts}</select>
+                </div>
+            `;
+        });
+
+        function checkIdioms() {
+            let score = 0;
+            idiomDefs.forEach((item, index) => {
+                const select = document.getElementById(`idm-q${index}`);
+                if (select.value === item.a) {
+                    select.style.borderColor = "var(--emerald-500)";
+                    select.style.backgroundColor = "var(--emerald-100)";
+                    score++;
+                } else {
+                    select.style.borderColor = "var(--coral-600)";
+                    select.style.backgroundColor = "var(--coral-100)";
+                }
+            });
+            const feedback = document.getElementById('idiom-feedback');
+            feedback.className = `feedback-banner ${score === 10 ? 'success' : 'error'}`;
+            feedback.innerHTML = `You matched ${score}/10 idioms. ${score === 10 ? 'You are ready for the big leagues!' : 'Review the red boxes.'}`;
+        }
+
+        // === Listening Check Logic ===
+        function checkListening() {
+            const answers = {
+                "listen-q0": "c",
+                "listen-q1": "perform",
+                "listen-q2": "advice",
+                "listen-q3": "realistic",
+                "listen-q4": "professional",
+                "listen-q5": "confident"
+            };
+            
+            let score = 0;
+            for (let id in answers) {
+                const el = document.getElementById(id);
+                // Simple partial match for text inputs to be forgiving
+                if (el.value.toLowerCase().includes(answers[id]) && el.value !== "") {
+                    el.style.borderColor = "var(--emerald-500)";
+                    el.style.backgroundColor = "var(--emerald-100)";
+                    score++;
+                } else {
+                    el.style.borderColor = "var(--coral-600)";
+                    el.style.backgroundColor = "var(--coral-100)";
+                }
+            }
+            
+            const feedback = document.getElementById('listen-feedback');
+            feedback.className = `feedback-banner ${score === 6 ? 'success' : 'error'}`;
+            feedback.innerHTML = `Score: ${score}/6. ${score === 6 ? 'Great notes!' : 'Listen again carefully.'}`;
+        }
+
+        // === Tone Check Logic ===
+        const toneData = [
+            { t: "1. 'Hi Henri'", a: "informal greeting" },
+            { t: "2. 'I hope you're well' / 'you'd'", a: "contraction" },
+            { t: "3. 'Any information welcome!'", a: "informal punctuation" },
+            { t: "4. 'Thanks for your help!'", a: "informal closing" },
+            { t: "5. 'Delia' (first name only)", a: "signature" }
+        ];
+        
+        let toneOpts = `<option value="">Select marker...</option>
+                        <option value="informal greeting">a. informal greeting</option>
+                        <option value="informal closing">b. informal closing</option>
+                        <option value="contraction">c. contraction</option>
+                        <option value="informal punctuation">d. informal punctuation (e.g. !)</option>
+                        <option value="signature">e. signature</option>`;
+
+        const toneContainer = document.getElementById('tone-quiz');
+        toneData.forEach((item, index) => {
+            toneContainer.innerHTML += `
+                <div class="quiz-item">
+                    <span style="font-family: monospace; font-weight: bold;">${item.t}</span>
+                    <select id="ton-q${index}">${toneOpts}</select>
+                </div>
+            `;
+        });
+
+        function checkTone() {
+            let score = 0;
+            toneData.forEach((item, index) => {
+                const select = document.getElementById(`ton-q${index}`);
+                if (select.value === item.a) {
+                    select.style.borderColor = "var(--emerald-500)";
+                    select.style.backgroundColor = "var(--emerald-100)";
+                    score++;
+                } else {
+                    select.style.borderColor = "var(--coral-600)";
+                    select.style.backgroundColor = "var(--coral-100)";
+                }
+            });
+            const feedback = document.getElementById('tone-feedback');
+            feedback.className = `feedback-banner ${score === 5 ? 'success' : 'error'}`;
+            feedback.innerHTML = `You correctly identified ${score}/5 style markers.`;
+        }
+
+        // === Rubric Logic ===
+        function generateReport() {
+            const name = document.getElementById('studentName').value || "The Candidate";
+            const s = parseInt(document.getElementById('scoreStruct').value);
+            const v = parseInt(document.getElementById('scoreVocab').value);
+            const f = parseInt(document.getElementById('scoreFluency').value);
+            const total = s + v + f;
+            const percentage = Math.round((total / 15) * 100);
+            
+            const reportDiv = document.getElementById('rubric-report');
+            reportDiv.style.display = "block";
+            
+            let comment = "";
+            if (percentage >= 90) comment = "Outstanding debate skills! You perfectly applied the Point/Reason/Consequence framework.";
+            else if (percentage >= 70) comment = "Good effort. Try to integrate more of the new success idioms into your arguments.";
+            else comment = "Review the 3-step Debate Frame to ensure your arguments are structured and logical.";
+
+            reportDiv.innerHTML = `
+                <strong>Debate Feedback for ${name}:</strong><br>
+                Total Score: ${total}/15 (${percentage}%)<br><br>
+                <em>Evaluator Notes:</em> ${comment}
+            `;
+        }
+    </script>
+</body>
+</html>
